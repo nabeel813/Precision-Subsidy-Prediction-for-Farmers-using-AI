@@ -1,0 +1,59 @@
+<!-- templates/index.html -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Agri Subsidy Predictor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>Subsidy Predictor — Regression & Classification</h1>
+
+    <form method="post" class="the-form">
+      <div class="row">
+        <label for="model_choice">Choose model</label>
+        <select name="model_type" id="model_choice" class="input">
+          <option value="regression" {% if model_type=='regression' %}selected{% endif %}>Regression (Subsidy Amount)</option>
+          <option value="classification" {% if model_type=='classification' %}selected{% endif %}>Classification (Application Status)</option>
+        </select>
+      </div>
+
+      {% for f in features %}
+      <div class="row">
+        <label for="{{f}}">{{f.replace('_',' ')}}</label>
+        <input class="input" name="{{f}}" id="{{f}}" value="{{ previous[f] if previous and previous[f] is not none else '' }}" />
+      </div>
+      {% endfor %}
+
+      <div class="actions">
+        <button type="submit" class="btn">Predict</button>
+        <button type="reset" class="btn alt">Clear</button>
+      </div>
+    </form>
+
+    {% if result %}
+      <div class="result">
+        {% if result.error %}
+          <p class="error">Error: {{ result.error }}</p>
+        {% else %}
+          {% if model_type=='regression' %}
+            <h2>Regression result</h2>
+            <p>Predicted Subsidy Amount (INR): <strong>{{ result.prediction }}</strong></p>
+          {% else %}
+            <h2>Classification result</h2>
+            <p>Predicted class index: <strong>{{ result.prediction }}</strong></p>
+            <p>Predicted label: <strong>{{ result.label }}</strong></p>
+          {% endif %}
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <footer>
+      <small>Make sure your model/scaler/encoder pickles are present in the app folder.</small>
+    </footer>
+  </div>
+</body>
+</html>
+
